@@ -1,9 +1,9 @@
 # gemini-skills-hub
 
-Hub central de **persona global, regras condicionais, skills, plugins e templates `.agents/`** para o Antigravity / Gemini CLI.
+Hub central de **núcleo global (`agents-core` + persona), regras condicionais, skills, plugins e templates `.agents/`** para o Antigravity / Gemini CLI.
 
 > [!NOTE]
-> **Objetivo:** Manter uma única fonte de verdade versionada no Git e sincronizá-la para `~/.gemini/`, garantindo que qualquer repositório novo herde o mesmo padrão operacional e evolua com contexto local próprio.
+> **Objetivo:** Manter uma única fonte de verdade versionada no Git e sincronizá-la com segurança para `~/.gemini/`, garantindo que qualquer repositório herde travas reais e carregue automaticamente seu contexto local via `AGENTS.md`.
 
 ---
 
@@ -11,20 +11,20 @@ Hub central de **persona global, regras condicionais, skills, plugins e template
 
 ```mermaid
 flowchart TD
-    A["Abrir repositório novo"] --> B{"Possui .agents/ configurado?"}
+    A["Abrir repositório novo"] --> B{"Possui AGENTS.md + .agents/?"}
     B -- "Não" --> C["init-project detecta stack e sugere preset"]
-    C --> D[".agents/ criado após confirmação"]
-    B -- "Sim" --> E["Leitura do contexto local (.agents/)"]
+    C --> D["AGENTS.md + .agents/ criados após confirmação"]
+    B -- "Sim" --> E["Auto-load do contexto via AGENTS.md (@include)"]
     D --> E
-    E --> F["amoleça: planejamento antes de codar"]
+    E --> F["amoleca: planejamento antes de mudanças estruturais"]
     F --> G{"Qual camada está evoluindo?"}
-    G -- "Interface" --> H["use-design-system + rules/frontend.md"]
-    G -- "Back-end surgindo" --> I["rules/backend.md (ativação progressiva)"]
+    G -- "Interface" --> H["use-design-system + rules/frontend.md (glob)"]
+    G -- "Back-end surgindo" --> I["rules/backend.md (model_decision)"]
     G -- "Módulos" --> J["refresh-map atualiza .agents/map.md"]
     H --> K["audit-security + resenha (commit)"]
     I --> K
     J --> K
-    K --> L["update-learnings registra aprendizados"]
+    K --> L["update-learnings registra aprendizados recorrentes"]
 ```
 
 ---
@@ -33,40 +33,40 @@ flowchart TD
 
 | Pasta / Arquivo | Papel | Destino no Sync (`~/.gemini/`) |
 | --- | --- | --- |
-| `GEMINI.md` | Regras globais e persona base (Caveman-dev) | `~/.gemini/GEMINI.md` |
-| `rules/` | Regras condicionais por caminho (`frontend.md`, `backend.md`) | `~/.gemini/config/rules/` |
+| `GEMINI.md` | Núcleo `agents-core` (`[ABSOLUTO]`) + Persona Caveman-dev | `~/.gemini/GEMINI.md` (com backup prévio) |
+| `rules/` | Regras modulares com `trigger: glob` / `model_decision` | `~/.gemini/config/rules/` |
 | `skills/core/` | Skills universais de fluxo, planejamento, segurança e contexto | `~/.gemini/config/skills/<nome>/` |
 | `skills/frontend/` | Skills específicas de UI e direção de arte | `~/.gemini/config/skills/<nome>/` |
 | `plugins/` | Plugins customizados empacotados (ex.: `responsive-tables`) | `~/.gemini/config/plugins/<nome>/` |
-| `templates/` | Presets `.agents/` (`empty`, `nextjs`, `vite`) para `init-project` | `~/.gemini/config/templates/<preset>/` |
-| `scripts/sync.ps1` | Sincroniza todo o hub para `~/.gemini/` | — |
+| `templates/` | Presets `AGENTS.md` + `.agents/` (`empty`, `nextjs`, `vite`) | `~/.gemini/config/templates/<preset>/` |
+| `scripts/sync.ps1` | Sincroniza o hub com backup e limpeza por manifesto (`.hub-manifest.json`) | — |
 
 ---
 
 ## 3. Catálogo de Skills, Regras e Plugins
 
 ### Skills Core (`skills/core/`)
-- **`init-project`:** detecta a stack do repositório e cria `.agents/` (`project.config.md`, `map.md`, `learnings.md`) a partir de um preset (`nextjs`, `vite`, `empty`).
-- **`amoleça`:** pipeline de planejamento prévio (Verdade Absoluta → Candidatos → Verificação → Resumo → Vai/Não-Vai) antes de alterar código complexo.
+- **`init-project`:** detecta a stack e cria `AGENTS.md` (com `@include` automático) + `.agents/` (`project.config.md`, `map.md`, `learnings.md`) a partir de um preset (`nextjs`, `vite`, `empty`).
+- **`amoleca`:** pipeline de planejamento prévio (Verdade Absoluta → Candidatos → Verificação → Resumo HTML → Vai/Não-Vai) para novas features, refatorações estruturais e escopos ambíguos.
 - **`refresh-map`:** compara a estrutura real de módulos com `.agents/map.md` e propõe diff.
-- **`update-learnings`:** transforma correções e padrões aprovados em entradas `L-NNN` em `.agents/learnings.md`, checando duplicatas e promoção (`aplicado >= 3`).
+- **`update-learnings`:** transforma correções e padrões aprovados em entradas `L-NNN` em `.agents/learnings.md`, rastreando `recorrencias` e sugerindo promoção (`recorrencias >= 2`).
 - **`audit-security`:** varre padrões de risco (segredos, XSS, injeção, sessão, autorização, dependências) e gera relatório por severidade sem alterar código.
 - **`planejar-issue`:** gera documentação de issue humanizada para Git com fluxograma, situações de uso, payloads reais e critérios de aceite.
 - **`resenha`:** gera mensagens de commit no padrão Conventional Commits com Motivo e Mudanças.
 - **`handoff-session`:** gera documento de continuidade autossuficiente para pausar e retomar sessões longas.
 
 ### Skills Front-end (`skills/frontend/`)
-- **`use-design-system`:** mapeia UI ao Design System de `.agents/project.config.md` ou conduz perguntas + wireframe ASCII prévio.
+- **`use-design-system`:** mapeia UI ao Design System de `.agents/project.config.md` ou conduz perguntas (`ask_question`) + wireframe ASCII prévio.
 - **`design-taste-frontend`:** direção de arte e polimento visual anti-slop para páginas e telas de aplicação.
 
-### Regras Condicionais (`rules/`)
-- **`code-style.md`:** regra semiglobal (FE + BE) para funções determinísticas, escopo único, nomenclatura clara (EN/PT), mocks/imports explícitos, loop de verificação e zero-tolerance para engolir erros.
-- **`testing.md`:** testes confiáveis focados em comportamento, casos de borda/erro, uso consciente de mocks e isolamento determinístico.
-- **`frontend.md`:** layout responsivo, Flexbox/Grid, viewport, mídia, travas anti-alucinação e matriz mínima de validação (`360px` a `1280px`).
-- **`backend.md`:** 100% agnóstica de stack, com ativação progressiva quando o back-end nasce no decorrer do projeto (camadas, validação na borda, contratos de erro, banco e segurança).
+### Regras Modulares (`rules/`)
+- **`code-style.md` (`trigger: glob`):** funções determinísticas, escopo único, nomenclatura clara (EN/PT), mocks/imports explícitos, loop de verificação e zero-tolerance para engolir erros.
+- **`testing.md` (`trigger: glob`):** testes confiáveis focados em comportamento, casos de borda/erro, uso consciente de mocks e isolamento determinístico.
+- **`frontend.md` (`trigger: glob`):** layout responsivo, Flexbox/Grid, viewport, mídia, 8 travas anti-alucinação e matriz mínima de validação (`360px` a `1280px`).
+- **`backend.md` (`trigger: model_decision`):** 100% agnóstica de stack, ativada sob demanda quando rotas, services, banco ou autenticação entram em cena.
 
 ### Plugins (`plugins/`)
-- **`responsive-tables`:** renderiza comparações (3+ colunas) e resumos do `amoleça` em widgets HTML responsivos quando Generative UI está disponível.
+- **`responsive-tables`:** renderiza comparações (3+ colunas) e resumos da `amoleca` em widgets HTML responsivos via Generative UI.
 
 ---
 
@@ -78,17 +78,18 @@ Na raiz do repositório (PowerShell):
 .\scripts\sync.ps1
 ```
 
-O script copia `GEMINI.md`, `rules/`, achata `skills/<categoria>/<nome>`, copia `plugins/` e sincroniza `templates/` para `~/.gemini/`.
+O script faz backup de `~/.gemini/GEMINI.md` em `~/.gemini/backups/`, remove apenas artefatos antigos gerenciados pelo próprio hub via `~/.gemini/config/.hub-manifest.json` (preservando skills e plugins de terceiros) e sincroniza `GEMINI.md`, `rules/`, `skills/`, `plugins/` e `templates/`.
 
 ---
 
-## 5. Contrato `.agents/` nos Projetos Alvo
+## 5. Contrato `AGENTS.md` + `.agents/` nos Projetos Alvo
 
-| Arquivo | Papel | Regra de gravação |
+| Arquivo | Papel | Carregamento |
 | --- | --- | --- |
-| `.agents/project.config.md` | Stack, comandos, estrutura de pastas, segurança, back-end e design system | Sempre com OK do usuário |
-| `.agents/map.md` | Mapa vivo de módulos e responsabilidades reais | Via diff aprovado (`refresh-map`) |
-| `.agents/learnings.md` | Histórico de aprendizados e padrões aprovados (`L-NNN`) | Após checagem de duplicata + OK (`update-learnings`) |
+| `AGENTS.md` | Ponto de entrada nativo do Antigravity na raiz do projeto | Sempre ativo; expande `project.config.md` e `learnings.md` via `@[label](path)` |
+| `.agents/project.config.md` | Stack, comandos, travas de lint/typecheck, estrutura, segurança e design system | Inline automático via `AGENTS.md` |
+| `.agents/learnings.md` | Padrões aprovados e correções recorrentes (`L-NNN`) | Inline automático via `AGENTS.md` |
+| `.agents/map.md` | Mapa vivo de módulos e responsabilidades reais | Referenciado via `@.agents/map.md` (lido sob demanda) |
 
 > [!WARNING]
-> **Prioridade:** em caso de conflito entre uma regra genérica do hub e `.agents/project.config.md`, a configuração local do projeto vence — exceto se afrouxar travas críticas de segurança.
+> **Prioridade:** em caso de conflito entre uma regra genérica do hub e `.agents/project.config.md`, a configuração local do projeto vence — **nunca** afrouxando itens `[ABSOLUTO]` de segurança.
