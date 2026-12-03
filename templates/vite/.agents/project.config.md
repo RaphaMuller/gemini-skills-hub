@@ -16,8 +16,16 @@
 - **Comandos principais:**
   - `dev`: `npm run dev`
   - `build`: `npm run build`
-  - `test`: `<a confirmar>`
+  - `typecheck`: `npx tsc --noEmit`
   - `lint`: `npm run lint`
+  - `test`: `<a confirmar>`
+
+## Travas determinísticas (Lint & Compiler)
+- **TypeScript (`tsconfig.json`):** `strict: true` obrigatório (proibido desligar checagem de tipos)
+- **ESLint (regras recomendadas no repo):**
+  - `@typescript-eslint/ban-ts-comment`: `"error"` (bloqueia `@ts-ignore` sem justificativa)
+  - `no-empty`: `"error"` (bloqueia `catch {}` silencioso)
+  - `tailwindcss/no-arbitrary-value`: `"warn"` ou `"error"` quando Design System estiver ativo (evita `p-[18px]`, `bg-[#HEX]` avulsos)
 
 ## Estrutura de pastas
 - **Raiz de código:** `src/`

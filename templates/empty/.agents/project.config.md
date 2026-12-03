@@ -15,8 +15,12 @@
 - **Comandos principais:**
   - `dev`: `<a confirmar>`
   - `build`: `<a confirmar>`
-  - `test`: `<a confirmar>`
+  - `typecheck`: `<a confirmar>`
   - `lint`: `<a confirmar>`
+  - `test`: `<a confirmar>`
+
+## Travas determinísticas (Lint & Compiler)
+- **Checagem estática / Linter:** `<a confirmar>` (ex.: `tsc --noEmit`, `eslint`, `ruff`, `golangci-lint`)
 
 ## Estrutura de pastas
 - **Raiz de código:** `src/`
