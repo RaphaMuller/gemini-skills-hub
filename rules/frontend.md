@@ -50,7 +50,18 @@ Regra genérica e portável para UI responsiva. Em caso de regra específica do 
 - Badges curtos usam `whitespace-nowrap`; rótulos dinâmicos sobre mídia usam `max-w-[calc(100%-1rem)] truncate`.
 - Validar colisão de elementos `absolute` com o conteúdo adjacente em `360px` de largura.
 
-## 7. Matriz Mínima de Validação
+## 7. Travas Anti-Alucinação (Padronização Obrigatória)
+
+- **Tipografia por papel:** usar somente classes da escala de `.agents/project.config.md` com breakpoints Tailwind (`text-2xl md:text-3xl lg:text-4xl`). **Proibido** `text-[13px]`, `leading-[1.15]` ou pular níveis de heading (`h1` → `h4`).
+- **Cores e contraste:** usar apenas tokens semânticos do projeto (`primary`, `surface`, `muted`, `danger`, etc.) com contraste mínimo WCAG AA. **Proibido** hex solto (`bg-[#...]`, `text-[#...]`).
+- **Espaçamento e ritmo:** usar somente a escala padrão Tailwind (`2`, `3`, `4`, `6`, `8`...). Espaçamento entre irmãos sempre via `gap-*` no pai, nunca `mt-*`/`mb-*` espalhados nos filhos. **Proibido** `p-[18px]`, `gap-[13px]`.
+- **Dimensões e breakpoints:** sempre mobile-first (`base` → `sm:` → `md:` → `lg:` → `xl:`). Larguras via `w-full` + `max-w-*` ou `grid`. **Proibido** `w-[420px]`, `h-[600px]`, `min-[...px]:` ou misturar `max-md:` com mobile-first.
+- **Camadas (`z-index`):** escala fixa — base (`z-0`), sticky/header (`z-10`), dropdown/popover (`z-20`), modal/drawer (`z-30`), toast (`z-40`). **Proibido** `z-[9999]` ou `z-50` indiscriminado.
+- **Raios e sombras:** limitar a 2–3 níveis consistentes (`rounded-md` controles, `rounded-xl` cards, `rounded-full` pills) e sombras nativas (`shadow-sm`/`md`/`lg`). **Proibido** `rounded-[11px]` ou `shadow-[...]`.
+- **Estados e A11y:** ações sempre em `<button>`/`<a>` (nunca `div onClick`); `focus-visible:ring-*` obrigatório; área clicável mínima `min-h-11` (`44px`) no mobile; dados assíncronos cobrem `loading`, `error` e `empty`.
+- **Sem UI extra (anti scope-creep):** proibido inventar badges ("Novo", "Pro"), ícones decorativos, subtítulos ou blocos não solicitados no pedido/layout aprovado.
+
+## 8. Matriz Mínima de Validação
 
 Antes de considerar um layout responsivo pronto, verificar comportamento estrutural em:
 - `360x640` / `375x667` (mobile estreito/baixo com barras do navegador)

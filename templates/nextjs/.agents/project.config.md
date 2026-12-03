@@ -4,6 +4,8 @@
 - **Mapa do projeto:** `.agents/map.md`
 - **Learnings:** `.agents/learnings.md`
 - **Preset base:** `nextjs`
+- **Arquivos de referência:** `<opcional: ex. 1 componente base, 1 service, 1 teste padrão>`
+- **Ignorar na leitura:** `node_modules/`, `.next/`, `out/`, `coverage/`
 
 ## Projeto e Stack
 - **Nome:** `<a confirmar>`

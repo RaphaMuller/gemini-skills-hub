@@ -4,6 +4,8 @@
 - **Mapa do projeto:** `.agents/map.md`
 - **Learnings:** `.agents/learnings.md`
 - **Preset base:** `empty`
+- **Arquivos de referência:** `<opcional: ex. 1 service, 1 componente, 1 teste padrão>`
+- **Ignorar na leitura:** `node_modules/`, `dist/`, `build/`, `.next/`
 
 ## Projeto e Stack
 - **Nome:** `<a confirmar>`

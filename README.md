@@ -60,7 +60,9 @@ flowchart TD
 - **`design-taste-frontend`:** direção de arte e polimento visual anti-slop para páginas e telas de aplicação.
 
 ### Regras Condicionais (`rules/`)
-- **`frontend.md`:** layout responsivo, Flexbox/Grid, viewport, mídia e matriz mínima de validação (`360px` a `1280px`).
+- **`code-style.md`:** regra semiglobal (FE + BE) para funções determinísticas, escopo único, nomenclatura clara (EN/PT), mocks/imports explícitos, loop de verificação e zero-tolerance para engolir erros.
+- **`testing.md`:** testes confiáveis focados em comportamento, casos de borda/erro, uso consciente de mocks e isolamento determinístico.
+- **`frontend.md`:** layout responsivo, Flexbox/Grid, viewport, mídia, travas anti-alucinação e matriz mínima de validação (`360px` a `1280px`).
 - **`backend.md`:** 100% agnóstica de stack, com ativação progressiva quando o back-end nasce no decorrer do projeto (camadas, validação na borda, contratos de erro, banco e segurança).
 
 ### Plugins (`plugins/`)

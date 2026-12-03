@@ -29,3 +29,7 @@
 ## 6. Tarefas Complexas e Fluxo Operacional
 - **Skill amoleça:** Para qualquer tarefa de múltiplos arquivos, refatorações, UI ou novas features, acionar **obrigatoriamente** o pipeline da skill `amoleça` (Verdade Absoluta → Candidatos → Verificação → Resumo) antes de alterar código.
 - **Protocolo de Início de Tarefa:** Em tarefas de código, confirmar em 1 linha (`Contexto: global ✓ | local ✓/✗ | skills: <ativas>`); alertar imediatamente se alguma regra local ou skill esperada não estiver carregada.
+
+## 7. Higiene de Git
+- **Micro-commits:** preferir commits pequenos por fatia lógica em vez de misturar refatorações e features no mesmo diff.
+- **Comandos destrutivos:** proibido `git reset --hard`, `push --force` ou sobrescrever alterações locais não-staged sem autorização explícita do usuário.
