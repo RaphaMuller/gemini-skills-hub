@@ -1,0 +1,11 @@
+{
+  "name": "responsive-tables",
+  "displayName": "Responsive Tables",
+  "description": "Renderiza comparações, matrizes e resumos de planejamento (como amoleca) em widgets HTML responsivos com cores semânticas (positivo, mediano, negativo) via Generative UI.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "Compare 3 abordagens de arquitetura em tabela responsiva colorida",
+    "Mostre os prós, pontos médios e riscos desta mudança",
+    "Gere o resumo da etapa 4 do amoleca em card responsivo"
+  ]
+}

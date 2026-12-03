@@ -1,0 +1,49 @@
+# project.config.md
+
+## Contexto do agente
+- **Mapa do projeto:** `.agents/map.md`
+- **Learnings:** `.agents/learnings.md`
+- **Preset base:** `nextjs`
+
+## Projeto e Stack
+- **Nome:** `<a confirmar>`
+- **Objetivo:** `<a confirmar>`
+- **Linguagem / Runtime:** TypeScript / Node.js
+- **Framework:** Next.js (App Router)
+- **Estilização:** Tailwind CSS
+- **Comandos principais:**
+  - `dev`: `npm run dev`
+  - `build`: `npm run build`
+  - `test`: `<a confirmar>`
+  - `lint`: `npm run lint`
+
+## Estrutura de pastas
+- **Raiz de código:** `src/` (ou `app/` na raiz — ajustar conforme repo)
+- **Rotas (App Router):** `src/app/`
+- **Features / Domínios:** `src/features/`
+- **Componentes compartilhados:** `src/components/`
+- **Hooks:** `src/hooks/`
+- **Services / API:** `src/services/`
+- **Tipos / Constantes:** `src/types/`, `src/constants/`
+- **Convenção de arquivos:** `*.service.ts`, `*.mapper.ts`, `use*.ts`, `page.tsx`, `layout.tsx`
+
+## Segurança
+- **Sessão / Auth:** Cookie `httpOnly` + `SameSite=Lax` + `Secure` (nunca token em `localStorage`/`sessionStorage`)
+- **Validação de dados externos:** schema (ex.: Zod) em Server Actions, Route Handlers e respostas de API
+- **Variáveis de ambiente:** apenas valores públicos em `NEXT_PUBLIC_*`; segredos somente no servidor; `.env*` no `.gitignore`
+- **Autorização:** sempre validada no servidor (middleware/Server Components/Route Handlers)
+
+## Back-end
+- **Status:** não inicializado *(preencher quando/se o projeto ganhar Route Handlers, Server Actions ou API dedicada)*
+- **Runtime / Framework:** `<a confirmar>`
+- **Banco de dados / ORM:** `<a confirmar>`
+- **Padrão de erro / API:** `<a confirmar>`
+
+## Design system
+- **Existe design system:** não
+- **Estilização:** Tailwind CSS
+- **Tokens (cores / fonte):** `<a confirmar>`
+- **Mapa tipográfico:** padrão Tailwind (`text-sm` 0.875rem, `text-base` 1rem, `text-lg` 1.125rem, `text-xl` 1.25rem, `text-2xl` 1.5rem, `text-3xl` 1.875rem, `text-4xl` 2.25rem)
+- **Breakpoints:** padrão Tailwind (`sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px)
+- **Componentes base:** `<a confirmar>`
+- **Ícones (whitelist):** `<a confirmar>`
