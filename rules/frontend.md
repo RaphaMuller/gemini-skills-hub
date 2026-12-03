@@ -1,9 +1,7 @@
 ---
-description: Regras genéricas de layout responsivo, Flexbox/Grid, mídia, viewport e posicionamento absolute para projetos React + HTML semântico + Tailwind
-paths:
-  - "**/*.tsx"
-  - "**/*.jsx"
-  - "**/*.css"
+trigger: glob
+globs: "**/*.tsx, **/*.jsx, **/*.css"
+description: "Regras genéricas de layout responsivo, Flexbox/Grid, mídia, viewport, posicionamento absolute e travas anti-alucinação para projetos React + HTML semântico + Tailwind."
 ---
 
 # Regras: Front-end e Layout Responsivo (React + HTML Semântico + Tailwind)

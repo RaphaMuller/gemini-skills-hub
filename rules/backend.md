@@ -1,18 +1,6 @@
 ---
-description: Regras agnósticas de back-end (camadas, API, validação, erros, banco, segurança e evolução progressiva) adaptáveis ao contexto do projeto
-paths:
-  - "**/api/**"
-  - "**/server/**"
-  - "**/backend/**"
-  - "**/*.service.*"
-  - "**/*.controller.*"
-  - "**/*.repository.*"
-  - "**/*.sql"
-  - "**/migrations/**"
-  - "**/*.py"
-  - "**/*.go"
-  - "**/*.java"
-  - "**/*.cs"
+trigger: model_decision
+description: "Aplicar ao criar, alterar ou revisar rotas de API, Server Actions, controllers, services, repositories, queries SQL, migrations, autenticação/autorização ou ao introduzir camada de back-end no projeto."
 ---
 
 # Regras: Back-end Agnóstico e Adaptativo

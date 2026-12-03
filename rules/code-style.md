@@ -1,14 +1,7 @@
 ---
-description: Regras semiglobais (FE + BE) de construção de funções determinísticas, nomenclatura clara (EN/PT), mocks, imports e legibilidade para humanos e LLMs
-paths:
-  - "**/*.ts"
-  - "**/*.tsx"
-  - "**/*.js"
-  - "**/*.jsx"
-  - "**/*.py"
-  - "**/*.go"
-  - "**/*.java"
-  - "**/*.cs"
+trigger: glob
+globs: "**/*.ts, **/*.tsx, **/*.js, **/*.jsx, src/**/*.py, app/**/*.py, **/*.go, **/*.java, **/*.cs"
+description: "Regras semiglobais (FE + BE) de funções determinísticas, nomenclatura clara (EN/PT), mocks, imports e legibilidade para humanos e LLMs."
 ---
 
 # Regras: Construção de Funções e Legibilidade (FE + BE)

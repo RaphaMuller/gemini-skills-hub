@@ -1,10 +1,7 @@
 ---
-description: Regras agnósticas de testes (comportamento, casos de borda, uso consciente de mocks e prevenção de falsos positivos)
-paths:
-  - "**/*.test.*"
-  - "**/*.spec.*"
-  - "**/__tests__/**"
-  - "**/tests/**"
+trigger: glob
+globs: "**/*.test.*, **/*.spec.*, **/__tests__/**, **/tests/**"
+description: "Regras agnósticas de testes confiáveis (comportamento, casos de borda, uso consciente de mocks e prevenção de falsos positivos)."
 ---
 
 # Regras: Testes Confiáveis (Anti "Green Test, Wrong Behavior")
