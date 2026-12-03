@@ -1,57 +1,214 @@
-<#
+﻿<#
 .SYNOPSIS
-  Sincroniza GEMINI.md, rules/, skills/ (achatando categorias) e plugins/ do repo central para ~/.gemini/.
+  Sincroniza GEMINI.md, rules/, skills/ (achatando categorias), plugins/ e templates/ do repo central para ~/.gemini/,
+  com backup automático de GEMINI.md, arquivamento de duplicatas globais legadas e remoção segura de órfãos via manifesto.
 #>
+param(
+  [switch]$DryRun
+)
+
 $ErrorActionPreference = "Stop"
 
-$RepoRoot   = Split-Path -Parent $PSScriptRoot
-$GeminiRoot = Join-Path $env:USERPROFILE ".gemini"
-$ConfigRoot = Join-Path $GeminiRoot "config"
+$RepoRoot     = Split-Path -Parent $PSScriptRoot
+$GeminiRoot   = Join-Path $env:USERPROFILE ".gemini"
+$ConfigRoot   = Join-Path $GeminiRoot "config"
+$BackupsRoot  = Join-Path $GeminiRoot "backups"
 $RulesDst     = Join-Path $ConfigRoot "rules"
 $SkillsDst    = Join-Path $ConfigRoot "skills"
 $PluginsDst   = Join-Path $ConfigRoot "plugins"
 $TemplatesDst = Join-Path $ConfigRoot "templates"
+$ManifestPath = Join-Path $ConfigRoot ".hub-manifest.json"
+$Timestamp    = Get-Date -Format "yyyyMMdd-HHmmss"
 
-New-Item -ItemType Directory -Force -Path $RulesDst, $SkillsDst, $PluginsDst, $TemplatesDst | Out-Null
-
-# 1. GEMINI.md global
-Copy-Item (Join-Path $RepoRoot "GEMINI.md") (Join-Path $GeminiRoot "GEMINI.md") -Force
-
-# 2. Rules condicionais
-Get-ChildItem (Join-Path $RepoRoot "rules") -Filter "*.md" -File | ForEach-Object {
-  Copy-Item $_.FullName (Join-Path $RulesDst $_.Name) -Force
+if (-not $DryRun) {
+  New-Item -ItemType Directory -Force -Path $RulesDst, $SkillsDst, $PluginsDst, $TemplatesDst, $BackupsRoot | Out-Null
 }
 
-# 3. Skills (achata skills/<categoria>/<nome> -> ~/.gemini/config/skills/<nome>)
+function Backup-IfExists {
+  param(
+    [string]$FilePath,
+    [string]$Label
+  )
+  if (Test-Path $FilePath) {
+    $destName = "${Timestamp}_${Label}_$(Split-Path -Leaf $FilePath)"
+    $destPath = Join-Path $BackupsRoot $destName
+    if ($DryRun) {
+      Write-Host "[dry-run] backup: $FilePath -> $destPath" -ForegroundColor DarkGray
+    } else {
+      Copy-Item -Path $FilePath -Destination $destPath -Force
+      Write-Host "[backup] salvo em $destPath" -ForegroundColor Cyan
+    }
+  }
+}
+
+function Move-LegacyDuplicateToBackup {
+  param(
+    [string]$FilePath,
+    [string]$Label
+  )
+  if (Test-Path $FilePath) {
+    $destName = "${Timestamp}_legacy_${Label}_$(Split-Path -Leaf $FilePath)"
+    $destPath = Join-Path $BackupsRoot $destName
+    if ($DryRun) {
+      Write-Host "[dry-run] arquivar duplicata legada: $FilePath -> $destPath" -ForegroundColor Yellow
+    } else {
+      Move-Item -Path $FilePath -Destination $destPath -Force
+      Write-Host "[cleanup] duplicata legada movida para $destPath" -ForegroundColor Yellow
+    }
+  }
+}
+
+# 0. Coletar inventário atual do hub
+$currentRules = @(Get-ChildItem (Join-Path $RepoRoot "rules") -Filter "*.md" -File | Select-Object -ExpandProperty Name | Sort-Object)
+
+$currentSkills = @()
+$skillMap = @{}
 $skillsSrc = Join-Path $RepoRoot "skills"
 Get-ChildItem $skillsSrc -Directory | ForEach-Object {
-  $categoryDir = $_
-  Get-ChildItem $categoryDir.FullName -Directory | ForEach-Object {
-    $skillDir = $_
-    $target = Join-Path $SkillsDst $skillDir.Name
-    if (Test-Path $target) { Remove-Item $target -Recurse -Force }
-    Copy-Item $skillDir.FullName $target -Recurse -Force
+  Get-ChildItem $_.FullName -Directory | ForEach-Object {
+    $currentSkills += $_.Name
+    $skillMap[$_.Name] = $_.FullName
   }
 }
+$currentSkills = @($currentSkills | Sort-Object -Unique)
 
-# 4. Plugins customizados
 $pluginsSrc = Join-Path $RepoRoot "plugins"
-if (Test-Path $pluginsSrc) {
-  Get-ChildItem $pluginsSrc -Directory | ForEach-Object {
-    $target = Join-Path $PluginsDst $_.Name
-    if (Test-Path $target) { Remove-Item $target -Recurse -Force }
-    Copy-Item $_.FullName $target -Recurse -Force
-  }
-}
+$currentPlugins = if (Test-Path $pluginsSrc) {
+  @(Get-ChildItem $pluginsSrc -Directory | Select-Object -ExpandProperty Name | Sort-Object)
+} else { @() }
 
-# 5. Templates de projeto (presets .agents/)
 $templatesSrc = Join-Path $RepoRoot "templates"
-if (Test-Path $templatesSrc) {
-  Get-ChildItem $templatesSrc -Directory | ForEach-Object {
-    $target = Join-Path $TemplatesDst $_.Name
-    if (Test-Path $target) { Remove-Item $target -Recurse -Force }
-    Copy-Item $_.FullName $target -Recurse -Force
+$currentTemplates = if (Test-Path $templatesSrc) {
+  @(Get-ChildItem $templatesSrc -Directory | Select-Object -ExpandProperty Name | Sort-Object)
+} else { @() }
+
+# 1. Limpar apenas órfãos rastreados pelo manifesto anterior (preserva skills/plugins externos)
+if (Test-Path $ManifestPath) {
+  $prev = Get-Content -Path $ManifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
+
+  foreach ($oldRule in @($prev.rules)) {
+    if ($oldRule -and ($currentRules -notcontains $oldRule)) {
+      $orphan = Join-Path $RulesDst $oldRule
+      if (Test-Path $orphan) {
+        if ($DryRun) { Write-Host "[dry-run] remover rule orfa: $orphan" -ForegroundColor Yellow }
+        else { Remove-Item $orphan -Force; Write-Host "[orphan] rule removida: $oldRule" -ForegroundColor Yellow }
+      }
+    }
+  }
+
+  foreach ($oldSkill in @($prev.skills)) {
+    if ($oldSkill -and ($currentSkills -notcontains $oldSkill)) {
+      $orphan = Join-Path $SkillsDst $oldSkill
+      if (Test-Path $orphan) {
+        if ($DryRun) { Write-Host "[dry-run] remover skill orfa: $orphan" -ForegroundColor Yellow }
+        else { Remove-Item $orphan -Recurse -Force; Write-Host "[orphan] skill removida: $oldSkill" -ForegroundColor Yellow }
+      }
+    }
+  }
+
+  foreach ($oldPlugin in @($prev.plugins)) {
+    if ($oldPlugin -and ($currentPlugins -notcontains $oldPlugin)) {
+      $orphan = Join-Path $PluginsDst $oldPlugin
+      if (Test-Path $orphan) {
+        if ($DryRun) { Write-Host "[dry-run] remover plugin orfao: $orphan" -ForegroundColor Yellow }
+        else { Remove-Item $orphan -Recurse -Force; Write-Host "[orphan] plugin removido: $oldPlugin" -ForegroundColor Yellow }
+      }
+    }
+  }
+
+  foreach ($oldTpl in @($prev.templates)) {
+    if ($oldTpl -and ($currentTemplates -notcontains $oldTpl)) {
+      $orphan = Join-Path $TemplatesDst $oldTpl
+      if (Test-Path $orphan) {
+        if ($DryRun) { Write-Host "[dry-run] remover template orfao: $orphan" -ForegroundColor Yellow }
+        else { Remove-Item $orphan -Recurse -Force; Write-Host "[orphan] template removido: $oldTpl" -ForegroundColor Yellow }
+      }
+    }
   }
 }
 
-Write-Host "[sync] Concluido: GEMINI.md, rules, skills, plugins e templates sincronizados em $GeminiRoot" -ForegroundColor Green
+# Limpeza de duplicatas globais legadas conhecidas fora do contrato do hub
+Move-LegacyDuplicateToBackup -FilePath (Join-Path $ConfigRoot "AGENTS.md") -Label "config"
+Move-LegacyDuplicateToBackup -FilePath (Join-Path $RulesDst "globalrules.md") -Label "rules"
+Move-LegacyDuplicateToBackup -FilePath (Join-Path $RulesDst "frontend-layout.md") -Label "rules"
+$legacyCedillaSkill = Join-Path $SkillsDst "amoleça"
+if (Test-Path $legacyCedillaSkill) {
+  Move-LegacyDuplicateToBackup -FilePath $legacyCedillaSkill -Label "skills"
+}
+
+# 2. GEMINI.md global (com backup prévio somente quando houver diferença)
+$srcGemini = Join-Path $RepoRoot "GEMINI.md"
+$dstGemini = Join-Path $GeminiRoot "GEMINI.md"
+if (Test-Path $dstGemini) {
+  $srcHash = (Get-FileHash $srcGemini -Algorithm SHA256).Hash
+  $dstHash = (Get-FileHash $dstGemini -Algorithm SHA256).Hash
+  if ($srcHash -ne $dstHash) {
+    Backup-IfExists -FilePath $dstGemini -Label "root"
+  }
+}
+if ($DryRun) {
+  Write-Host "[dry-run] sync GEMINI.md -> $dstGemini" -ForegroundColor DarkGray
+} else {
+  Copy-Item $srcGemini $dstGemini -Force
+}
+
+# 3. Rules modulares
+foreach ($ruleName in $currentRules) {
+  $src = Join-Path (Join-Path $RepoRoot "rules") $ruleName
+  $dst = Join-Path $RulesDst $ruleName
+  if ($DryRun) { Write-Host "[dry-run] sync rule: $ruleName" -ForegroundColor DarkGray }
+  else { Copy-Item $src $dst -Force }
+}
+
+# 4. Skills (achata skills/<categoria>/<nome> -> ~/.gemini/config/skills/<nome>)
+foreach ($skillName in $currentSkills) {
+  $src = $skillMap[$skillName]
+  $dst = Join-Path $SkillsDst $skillName
+  if ($DryRun) {
+    Write-Host "[dry-run] sync skill: $skillName" -ForegroundColor DarkGray
+  } else {
+    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+    Copy-Item $src $dst -Recurse -Force
+  }
+}
+
+# 5. Plugins customizados
+foreach ($pluginName in $currentPlugins) {
+  $src = Join-Path $pluginsSrc $pluginName
+  $dst = Join-Path $PluginsDst $pluginName
+  if ($DryRun) {
+    Write-Host "[dry-run] sync plugin: $pluginName" -ForegroundColor DarkGray
+  } else {
+    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+    Copy-Item $src $dst -Recurse -Force
+  }
+}
+
+# 6. Templates de projeto (presets AGENTS.md + .agents/)
+foreach ($tplName in $currentTemplates) {
+  $src = Join-Path $templatesSrc $tplName
+  $dst = Join-Path $TemplatesDst $tplName
+  if ($DryRun) {
+    Write-Host "[dry-run] sync template: $tplName" -ForegroundColor DarkGray
+  } else {
+    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
+    Copy-Item $src $dst -Recurse -Force
+  }
+}
+
+# 7. Salvar manifesto atualizado
+$manifest = [ordered]@{
+  updatedAt = (Get-Date -Format "o")
+  rules     = $currentRules
+  skills    = $currentSkills
+  plugins   = $currentPlugins
+  templates = $currentTemplates
+}
+
+if ($DryRun) {
+  Write-Host "[dry-run] gravar manifesto em $ManifestPath" -ForegroundColor DarkGray
+} else {
+  $json = $manifest | ConvertTo-Json -Depth 4
+  [System.IO.File]::WriteAllText($ManifestPath, $json, (New-Object System.Text.UTF8Encoding $false))
+  Write-Host "[sync] Concluido: GEMINI.md, $($currentRules.Count) rules, $($currentSkills.Count) skills, $($currentPlugins.Count) plugins e $($currentTemplates.Count) templates sincronizados em $GeminiRoot" -ForegroundColor Green
+}
