@@ -41,6 +41,31 @@ function Backup-IfExists {
   }
 }
 
+# Copia substituindo o destino de forma atomica: copia para temp, so entao troca (evita perder item instalado se a copia falhar)
+function Copy-Atomic {
+  param(
+    [string]$Source,
+    [string]$Destination
+  )
+  $tmpRoot = Join-Path $GeminiRoot ".sync-tmp"
+  New-Item -ItemType Directory -Force -Path $tmpRoot | Out-Null
+  $leaf = Split-Path -Leaf $Destination
+  $tmpNew = Join-Path $tmpRoot "$leaf.new"
+  $tmpOld = Join-Path $tmpRoot "$leaf.old"
+  foreach ($p in @($tmpNew, $tmpOld)) { if (Test-Path $p) { Remove-Item $p -Recurse -Force } }
+
+  Copy-Item $Source $tmpNew -Recurse -Force
+  $hadOld = Test-Path $Destination
+  try {
+    if ($hadOld) { Move-Item $Destination $tmpOld -Force }
+    Move-Item $tmpNew $Destination -Force
+  } catch {
+    if ($hadOld -and (Test-Path $tmpOld) -and -not (Test-Path $Destination)) { Move-Item $tmpOld $Destination -Force }
+    throw
+  }
+  if (Test-Path $tmpOld) { Remove-Item $tmpOld -Recurse -Force }
+}
+
 function Move-LegacyDuplicateToBackup {
   param(
     [string]$FilePath,
@@ -64,8 +89,12 @@ $currentRules = @(Get-ChildItem (Join-Path $RepoRoot "rules") -Filter "*.md" -Fi
 $currentSkills = @()
 $skillMap = @{}
 $skillsSrc = Join-Path $RepoRoot "skills"
-Get-ChildItem $skillsSrc -Directory | ForEach-Object {
+# Pastas de categoria que comecam com '_' (ex.: _staging) ficam no hub mas NAO sao sincronizadas
+Get-ChildItem $skillsSrc -Directory | Where-Object { $_.Name -notlike "_*" } | ForEach-Object {
   Get-ChildItem $_.FullName -Directory | ForEach-Object {
+    if ($skillMap.ContainsKey($_.Name)) {
+      throw "Colisao de nome de skill '$($_.Name)': $($skillMap[$_.Name]) e $($_.FullName)"
+    }
     $currentSkills += $_.Name
     $skillMap[$_.Name] = $_.FullName
   }
@@ -167,8 +196,7 @@ foreach ($skillName in $currentSkills) {
   if ($DryRun) {
     Write-Host "[dry-run] sync skill: $skillName" -ForegroundColor DarkGray
   } else {
-    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-    Copy-Item $src $dst -Recurse -Force
+    Copy-Atomic -Source $src -Destination $dst
   }
 }
 
@@ -179,8 +207,7 @@ foreach ($pluginName in $currentPlugins) {
   if ($DryRun) {
     Write-Host "[dry-run] sync plugin: $pluginName" -ForegroundColor DarkGray
   } else {
-    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-    Copy-Item $src $dst -Recurse -Force
+    Copy-Atomic -Source $src -Destination $dst
   }
 }
 
@@ -191,8 +218,7 @@ foreach ($tplName in $currentTemplates) {
   if ($DryRun) {
     Write-Host "[dry-run] sync template: $tplName" -ForegroundColor DarkGray
   } else {
-    if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
-    Copy-Item $src $dst -Recurse -Force
+    Copy-Atomic -Source $src -Destination $dst
   }
 }
 
@@ -210,26 +236,30 @@ if (-not $globalExcludes) {
   $globalExcludes = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($globalExcludes.Replace("~", $env:USERPROFILE))
 }
 
-$ignorePatterns = @("AGENTS.md", ".agents/", "GEMINI.md")
+# Padroes ancorados na raiz do repo (/): evitam ignorar plugins/*/rules/AGENTS.md e templates/*/AGENTS.md do proprio hub
+$ignorePatterns = @("/AGENTS.md", "/GEMINI.md", "/.agents/", ".taste-skill/")
+$legacyPatterns = @("AGENTS.md", "GEMINI.md", ".agents/")
+$header = "# Antigravity / gemini-skills-hub"
+
 $existingLines = if (Test-Path $globalExcludes) {
-  @(Get-Content -Path $globalExcludes -Encoding UTF8 | ForEach-Object { $_.Trim() })
+  @(Get-Content -Path $globalExcludes -Encoding UTF8 | ForEach-Object { $_.TrimEnd() })
 } else { @() }
 
-$missingPatterns = @($ignorePatterns | Where-Object { $existingLines -notcontains $_ })
-if ($missingPatterns.Count -gt 0) {
+# Remove padroes legados sem ancora e garante os atuais (sem BOM)
+$kept = @($existingLines | Where-Object { $legacyPatterns -notcontains $_.Trim() })
+$removedLegacy = @($existingLines | Where-Object { $legacyPatterns -contains $_.Trim() })
+$missingPatterns = @($ignorePatterns | Where-Object { $kept -notcontains $_ })
+
+if ($missingPatterns.Count -gt 0 -or $removedLegacy.Count -gt 0) {
   if ($DryRun) {
-    Write-Host "[dry-run] adicionar ao $($globalExcludes): $($missingPatterns -join ', ')" -ForegroundColor DarkGray
+    Write-Host "[dry-run] $($globalExcludes): remover legados [$($removedLegacy -join ', ')] e adicionar [$($missingPatterns -join ', ')]" -ForegroundColor DarkGray
   } else {
-    if (-not (Test-Path $globalExcludes)) {
-      New-Item -ItemType File -Path $globalExcludes -Force | Out-Null
-    }
-    $toAppend = @()
-    if ($existingLines.Count -eq 0) {
-      $toAppend += "# Antigravity / gemini-skills-hub"
-    }
-    $toAppend += $missingPatterns
-    Add-Content -Path $globalExcludes -Value $toAppend -Encoding UTF8
-    Write-Host "[git] padrões adicionados em $($globalExcludes): $($missingPatterns -join ', ')" -ForegroundColor Cyan
+    $final = @($kept)
+    if ($final -notcontains $header) { $final = @($header) + $final }
+    $final += $missingPatterns
+    $text = ($final -join "`r`n") + "`r`n"
+    [System.IO.File]::WriteAllText($globalExcludes, $text, (New-Object System.Text.UTF8Encoding $false))
+    Write-Host "[git] $($globalExcludes) atualizado. removidos: [$($removedLegacy -join ', ')] adicionados: [$($missingPatterns -join ', ')]" -ForegroundColor Cyan
   }
 }
 
