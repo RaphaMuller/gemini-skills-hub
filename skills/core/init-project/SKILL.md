@@ -1,6 +1,6 @@
 ---
 name: init-project
-description: Use ao iniciar em um repositório sem `AGENTS.md` / `.agents/`, quando o usuário pedir para configurar/inicializar o contexto do projeto, ou para recriar `AGENTS.md`, `project.config.md`, `map.md` e `learnings.md` a partir de um preset (`empty`, `nextjs`, `vite`). Grava somente com OK.
+description: Use ao iniciar em um repositório sem `AGENTS.md` / `.agents/`, quando o usuário pedir para configurar/inicializar o contexto do projeto, ou para recriar `AGENTS.md`, `project.config.md`, `map.md`, `learnings.md` e (opcionalmente) o MCP do Git a partir de um preset (`empty`, `nextjs`, `vite`). Grava somente com OK.
 ---
 
 # init-project
@@ -15,6 +15,7 @@ Define e cria `AGENTS.md` + `.agents/` na raiz do projeto com carregamento autom
 | `.agents/project.config.md` | Stack, comandos (`lint`/`typecheck`/`test`), travas determinísticas, estrutura, segurança e design system | Inline via `AGENTS.md` + lido pelas skills |
 | `.agents/learnings.md` | Registro enxuto de padrões aprovados e correções recorrentes (`L-NNN`) | Inline via `AGENTS.md` + `update-learnings` |
 | `.agents/map.md` | Mapa de módulos e responsabilidades reais do projeto | Lido sob demanda + `refresh-map` |
+| `.agents/plugins/git-mcp/` *(opcional)* | Plugin local (`plugin.json` + `mcp_config.json`) para o servidor MCP oficial do Git (`mcp-server-git`) isolado no repositório atual | Ativo apenas no repositório atual |
 
 ## Presets disponíveis
 
@@ -28,15 +29,16 @@ Localizados em `~/.gemini/config/templates/<preset>/` (ou `templates/<preset>/` 
 1. **Verificar estado atual.** Checar se `AGENTS.md` e/ou `.agents/` já existem na raiz do projeto.
    - Se já existirem: listar os arquivos presentes e perguntar antes de qualquer alteração (`1. mesclar faltantes sem apagar conteúdo existente (recomendada)` / `2. sobrescrever` / `3. cancelar`).
    - Se `AGENTS.md` já existir com instruções próprias do time: na opção mesclar, preservar o texto existente e apenas anexar ao final os includes `@[Project Config](.agents/project.config.md)` e `@[Active Learnings](.agents/learnings.md)`.
-2. **Detectar stack e sugerir preset.** Inspecionar a raiz (`package.json`, `next.config.*`, `vite.config.*`, `tsconfig.json`, `eslint.config.*` / `.eslintrc.*`, `tailwind.config.*`, `src/` ou `app/`):
+2. **Detectar stack e sugerir preset.** Inspecionar a raiz (`README.md`, `package.json`, `pyproject.toml`, `docker-compose*`, `next.config.*`, `vite.config.*`, `tsconfig.json`, `eslint.config.*` / `.eslintrc.*`, `tailwind.config.*`, `.agents/rules/`, `src/` ou `app/`):
    - `next` em `package.json` ou `next.config.*` → sugerir `nextjs`.
    - `vite` em `package.json` ou `vite.config.*` → sugerir `vite`.
    - Caso contrário → sugerir `empty`.
-3. **Coletar apenas o que não foi detectado.** No máximo 3 perguntas curtas (ex.: objetivo do projeto, se há design system definido, restrições de segurança específicas). Nunca perguntar o que já está explícito no código (`scripts` de `package.json`, `strict` no `tsconfig.json`, etc.).
-4. **Montar proposta.** Carregar o preset escolhido, preencher os campos detectados (nome, stack, comandos reais de `package.json` para `dev`/`build`/`typecheck`/`lint`/`test`, caminhos de `src/`/`app/`) e manter como `<a confirmar>` o que não puder ser inferido.
+3. **Coletar apenas o que não foi detectado.** No máximo 3 perguntas curtas (ex.: objetivo do projeto, se há design system definido, restrições de segurança específicas). Se `.git/` existir na raiz e `.agents/plugins/git-mcp/mcp_config.json` ainda não existir, oferecer também a opção de inicializar o MCP do Git (`padrão: não`). Nunca perguntar o que já está explícito no código (`scripts` de `package.json`, `pyproject.toml`, `README.md`, `strict` no `tsconfig.json`, etc.).
+4. **Montar proposta.** Carregar o preset escolhido, preencher os campos detectados a partir dos manifests e do `README.md` (nome, objetivo, stack, como subir/`dev` incluindo Docker/infra se documentado, `build`, `typecheck`, `lint`, `format`, `test`, caminhos de `src/`/`app/`, além de referenciar `.agents/rules/` se existirem) e manter como `<a confirmar>` apenas o que não puder ser inferido.
+   - Se o usuário optar pelo **MCP do Git**: checar se `uvx` (ou `python`) está disponível no `PATH` (sem instalar nada). Preparar `.agents/plugins/git-mcp/plugin.json` e `.agents/plugins/git-mcp/mcp_config.json` apontando para `--repository "."` (ou o caminho absoluto do repo se o usuário preferir).
 5. **Mostrar resumo e aguardar OK.** Exibir os arquivos a criar/mesclar e os campos preenchidos vs `<a confirmar>`. Não gravar sem confirmação.
-6. **Gravar com OK.** Criar/mesclar `AGENTS.md`, `.agents/project.config.md`, `.agents/map.md` (com data do dia) e `.agents/learnings.md`. Respeitar o limite de `24 KB` somado no `AGENTS.md` expandido.
-7. **Próximo passo opcional.** Se o projeto já tiver código-fonte relevante, sugerir rodar `refresh-map`; se faltarem regras ESLint das travas determinísticas (`ban-ts-comment`, `no-empty`), informar em 1 linha sem instalar pacotes por conta própria.
+6. **Gravar com OK.** Criar/mesclar `AGENTS.md`, `.agents/project.config.md`, `.agents/map.md` (com data do dia), `.agents/learnings.md` e, se aprovado, `.agents/plugins/git-mcp/` (`plugin.json` + `mcp_config.json`). Respeitar o limite de `24 KB` somado no `AGENTS.md` expandido.
+7. **Mapear módulos e checar travas.** Se o projeto já tiver código-fonte relevante (`app/`, `src/`, `src/server/`, etc.), acionar `refresh-map` em seguida cobrindo **frontend e backend** para popular `.agents/map.md`. Se faltarem regras ESLint das travas determinísticas (`ban-ts-comment`, `no-empty`), informar em 1 linha sem instalar pacotes por conta própria.
 
 ## Saída esperada
 
@@ -49,6 +51,7 @@ Localizados em `~/.gemini/config/templates/<preset>/` (ou `templates/<preset>/` 
     .agents/learnings.md       (vazio no formato L-NNN)
   a confirmar:
     - Existe design system? (padrão: não)
+    - Inicializar MCP do Git em .agents/plugins/git-mcp/? (padrão: não)
     - Comando de test (nenhum script "test" em package.json)
   gravar?   1. sim (recomendada)  2. ajustar  3. cancelar
 ```
