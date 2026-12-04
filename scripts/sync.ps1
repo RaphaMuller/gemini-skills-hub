@@ -196,7 +196,44 @@ foreach ($tplName in $currentTemplates) {
   }
 }
 
-# 7. Salvar manifesto atualizado
+# 7. Garantir .gitignore_global configurado para ignorar arquivos locais do hub nos projetos
+$globalExcludes = (git config --global core.excludesfile 2>$null)
+if (-not $globalExcludes) {
+  $globalExcludes = Join-Path $env:USERPROFILE ".gitignore_global"
+  if ($DryRun) {
+    Write-Host "[dry-run] git config --global core.excludesfile $globalExcludes" -ForegroundColor DarkGray
+  } else {
+    git config --global core.excludesfile $globalExcludes
+    Write-Host "[git] core.excludesfile configurado em $globalExcludes" -ForegroundColor Cyan
+  }
+} else {
+  $globalExcludes = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($globalExcludes.Replace("~", $env:USERPROFILE))
+}
+
+$ignorePatterns = @("AGENTS.md", ".agents/", "GEMINI.md")
+$existingLines = if (Test-Path $globalExcludes) {
+  @(Get-Content -Path $globalExcludes -Encoding UTF8 | ForEach-Object { $_.Trim() })
+} else { @() }
+
+$missingPatterns = @($ignorePatterns | Where-Object { $existingLines -notcontains $_ })
+if ($missingPatterns.Count -gt 0) {
+  if ($DryRun) {
+    Write-Host "[dry-run] adicionar ao $($globalExcludes): $($missingPatterns -join ', ')" -ForegroundColor DarkGray
+  } else {
+    if (-not (Test-Path $globalExcludes)) {
+      New-Item -ItemType File -Path $globalExcludes -Force | Out-Null
+    }
+    $toAppend = @()
+    if ($existingLines.Count -eq 0) {
+      $toAppend += "# Antigravity / gemini-skills-hub"
+    }
+    $toAppend += $missingPatterns
+    Add-Content -Path $globalExcludes -Value $toAppend -Encoding UTF8
+    Write-Host "[git] padrões adicionados em $($globalExcludes): $($missingPatterns -join ', ')" -ForegroundColor Cyan
+  }
+}
+
+# 8. Salvar manifesto atualizado
 $manifest = [ordered]@{
   updatedAt = (Get-Date -Format "o")
   rules     = $currentRules
