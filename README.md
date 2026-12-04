@@ -37,22 +37,24 @@ flowchart TD
 | `rules/` | Regras modulares com `trigger: glob` / `model_decision` | `~/.gemini/config/rules/` |
 | `skills/core/` | Skills universais de fluxo, planejamento, segurança e contexto | `~/.gemini/config/skills/<nome>/` |
 | `skills/frontend/` | Skills específicas de UI e direção de arte | `~/.gemini/config/skills/<nome>/` |
-| `plugins/` | Plugins customizados empacotados (ex.: `responsive-tables`) | `~/.gemini/config/plugins/<nome>/` |
+| `skills/_staging/` | Skills guardadas e versionadas, **ainda não padronizadas** (categorias com prefixo `_` não são sincronizadas) | — (não sincroniza) |
+| `plugins/` | Plugins customizados empacotados (`responsive-tables`, `color-preview`) | `~/.gemini/config/plugins/<nome>/` |
 | `templates/` | Presets `AGENTS.md` + `.agents/` (`empty`, `nextjs`, `vite`) | `~/.gemini/config/templates/<preset>/` |
-| `scripts/sync.ps1` | Sincroniza o hub com backup e limpeza por manifesto (`.hub-manifest.json`) | — |
+| `scripts/sync.ps1` | Sincroniza o hub com backup, cópia atômica, limpeza por manifesto (`.hub-manifest.json`) e gitignore global | — |
+| `scripts/install-hooks.ps1` | *(opcional)* instala hooks `post-commit`/`post-merge` que rodam o sync | — |
 
 ---
 
 ## 3. Catálogo de Skills, Regras e Plugins
 
 ### Skills Core (`skills/core/`)
-- **`init-project`:** detecta a stack e cria `AGENTS.md` (com `@include` automático) + `.agents/` (`project.config.md`, `map.md`, `learnings.md`) a partir de um preset (`nextjs`, `vite`, `empty`).
-- **`amoleca`:** pipeline de planejamento prévio (Verdade Absoluta → Candidatos → Verificação → Resumo HTML → Vai/Não-Vai) para novas features, refatorações estruturais e escopos ambíguos.
-- **`refresh-map`:** compara a estrutura real de módulos com `.agents/map.md` e propõe diff.
+- **`init-project`:** detecta a stack e cria `AGENTS.md` (com `@include` automático) + `.agents/` (`project.config.md`, `map.md`, `learnings.md`) a partir de um preset (`nextjs`, `vite`, `empty`), com opção de inicializar o MCP do Git em `.agents/plugins/git-mcp/`.
+- **`amoleca`:** pipeline de planejamento prévio (Verdade Absoluta → Candidatos → Verificação → Resumo Markdown → Vai/Não-Vai) para novas features, refatorações estruturais e escopos ambíguos.
+- **`refresh-map`:** compara a estrutura real de módulos (front-end e back-end) com `.agents/map.md` e propõe diff.
 - **`update-learnings`:** transforma correções e padrões aprovados em entradas `L-NNN` em `.agents/learnings.md`, rastreando `recorrencias` e sugerindo promoção (`recorrencias >= 2`).
 - **`audit-security`:** varre padrões de risco (segredos, XSS, injeção, sessão, autorização, dependências) e gera relatório por severidade sem alterar código.
 - **`planejar-issue`:** gera documentação de issue humanizada para Git com fluxograma, situações de uso, payloads reais e critérios de aceite.
-- **`resenha`:** gera mensagens de commit no padrão Conventional Commits com Motivo e Mudanças.
+- **`resenha`:** gera mensagens de commit em inglês no padrão Conventional Commits com Why e Changes.
 - **`handoff-session`:** gera documento de continuidade autossuficiente para pausar e retomar sessões longas.
 
 ### Skills Front-end (`skills/frontend/`)
@@ -67,7 +69,8 @@ flowchart TD
 - **`explanations.md` (`trigger: model_decision`):** estilo didático e estruturado (visão geral, situações reais com payload/função do domínio e pontos críticos) ativado apenas em dúvidas conceituais ou de funcionamento.
 
 ### Plugins (`plugins/`)
-- **`responsive-tables`:** renderiza comparações (3+ colunas) e resumos da `amoleca` em widgets HTML responsivos via Generative UI.
+- **`responsive-tables`:** renderiza comparações (3+ colunas) e resumos da `amoleca` em Markdown linear estruturado (sem HTML/abas).
+- **`color-preview`:** renderiza paletas, tokens e `#HEX` em widgets visuais inline via Generative UI.
 
 ---
 
@@ -79,7 +82,14 @@ Na raiz do repositório (PowerShell):
 .\scripts\sync.ps1
 ```
 
-O script faz backup de `~/.gemini/GEMINI.md` em `~/.gemini/backups/`, remove apenas artefatos antigos gerenciados pelo próprio hub via `~/.gemini/config/.hub-manifest.json` (preservando skills e plugins de terceiros) e sincroniza `GEMINI.md`, `rules/`, `skills/`, `plugins/` e `templates/`.
+O script faz backup de `~/.gemini/GEMINI.md` em `~/.gemini/backups/`, remove apenas artefatos antigos gerenciados pelo próprio hub via `~/.gemini/config/.hub-manifest.json` (preservando skills e plugins de terceiros), copia skills/plugins/templates de forma atômica (aborta em colisão de nome de skill) e sincroniza `GEMINI.md`, `rules/`, `skills/`, `plugins/` e `templates/`. Categorias `skills/_*` são ignoradas.
+
+> [!IMPORTANT]
+> O sync copia o **working tree**, não o commit. Commite antes de considerar o estado instalado como "o do Git". Para automatizar após cada commit/merge, rode `.\scripts\install-hooks.ps1` (opcional; instala hooks em `.git/hooks/`).
+
+### Gitignore global
+
+O sync mantém `~/.gitignore_global` (via `core.excludesfile`) com padrões **ancorados na raiz** de cada repo: `/AGENTS.md`, `/GEMINI.md`, `/.agents/` e `.taste-skill/`. Padrões sem `/` inicial ignorariam também `plugins/*/rules/AGENTS.md` e `templates/*/AGENTS.md` deste hub.
 
 ---
 
