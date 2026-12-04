@@ -64,6 +64,7 @@ flowchart TD
 - **`testing.md` (`trigger: glob`):** testes confiáveis focados em comportamento, casos de borda/erro, uso consciente de mocks e isolamento determinístico.
 - **`frontend.md` (`trigger: glob`):** layout responsivo, Flexbox/Grid, viewport, mídia, 8 travas anti-alucinação e matriz mínima de validação (`360px` a `1280px`).
 - **`backend.md` (`trigger: model_decision`):** 100% agnóstica de stack, ativada sob demanda quando rotas, services, banco ou autenticação entram em cena.
+- **`explanations.md` (`trigger: model_decision`):** estilo didático e estruturado (visão geral, situações reais com payload/função do domínio e pontos críticos) ativado apenas em dúvidas conceituais ou de funcionamento.
 
 ### Plugins (`plugins/`)
 - **`responsive-tables`:** renderiza comparações (3+ colunas) e resumos da `amoleca` em widgets HTML responsivos via Generative UI.
