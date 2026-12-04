@@ -10,7 +10,7 @@ Pré-requisito: ler as seções **"Contexto do agente"** e **"Estrutura de pasta
 
 ## Passos
 
-1. **Listar a estrutura real.** Mapear a raiz de código e os módulos/pastas definidos em `.agents/project.config.md` (ex.: `features/`, `modules/`, `services/`, `components/`, `routes/`, `cmd/`, `pkg/`). Profundidade: até o nível de módulo.
+1. **Listar a estrutura real.** Mapear a raiz de código e os módulos/pastas definidos em `.agents/project.config.md` (ex.: `features/`, `modules/`, `services/`, `components/`, `routes/`, `cmd/`, `pkg/`). Cobrir **front-end e back-end** quando existirem (ex.: `app/`, `src/server/`, `routers/`, `models/`, `repositories/`, `schemas/`). Profundidade: até o nível de módulo.
 2. **Derivar a responsabilidade** de cada módulo a partir dos nomes de pastas e sufixos de arquivos (`*.service.*`, `*.controller.*`, `*.repository.*`, `use*.ts`, `*.mapper.*`, `page.tsx`...).
 3. **Não inventar.** Responsabilidade que não dá para confirmar fica `<a confirmar>` e vira pergunta ao usuário.
 4. **Comparar** com o `.agents/map.md` atual: módulos novos, removidos, movidos e com responsabilidade mudada.

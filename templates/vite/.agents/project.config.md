@@ -18,8 +18,20 @@
   - `build`: `npm run build`
   - `typecheck`: `npx tsc --noEmit`
   - `lint`: `npm run lint`
+  - `format`: `<a confirmar>` (ex.: `npm run format:check` / `npm run format:write`, `ruff format`)
   - `test`: `<a confirmar>`
 
+## Execução local (como subir)
+- **Pré-requisitos:** `<a confirmar>` (ex.: Docker iniciado, `.env` baseado em `.env.example`, infra/serviços dependentes)
+- **Infra / dependências externas:** `<a confirmar>` (ex.: `docker compose up -d` do repo de infraestrutura)
+- **Subir a aplicação:** `<a confirmar>`
+- **URL / porta local:** `<a confirmar>`
+
+## Testes e tratamento de erros
+- **Rodar testes:** `<a confirmar>` (unitário / integração / e2e)
+- **Convenção de testes:** `<a confirmar>` (pasta, nome de arquivo, fixtures)
+- **Erros esperados da lib/framework:** `<a confirmar>` (ex.: FastAPI → `HTTPException`, `RequestValidationError` 422; Next.js → `notFound()`, erros de Server Action)
+- **Padrão de erro retornado ao cliente:** `<a confirmar>`
 ## Travas determinísticas (Lint & Compiler)
 - **TypeScript (`tsconfig.json`):** `strict: true` obrigatório (proibido desligar checagem de tipos)
 - **ESLint (regras recomendadas no repo):**
