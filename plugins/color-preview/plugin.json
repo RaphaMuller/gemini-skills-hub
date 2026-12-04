@@ -1,0 +1,11 @@
+{
+  "name": "color-preview",
+  "displayName": "Color Preview",
+  "description": "Renderiza paletas, design tokens e cores hexadecimais (#HEX) em widgets visuais inline via Generative UI, evitando listas secas de códigos sem amostra visual.",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "Mostre a paleta de cores deste design system com amostras visuais",
+    "Visualize os tokens de cor do tema claro e escuro",
+    "Compare estas cores hexadecimais lado a lado"
+  ]
+}

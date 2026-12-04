@@ -1,11 +1,11 @@
 ---
 name: amoleca
-description: Use para solicitações mais complexas que uma correção pontual ou edição mecânica — novas funcionalidades, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos ambíguos. Baseia o plano no estado real do código (Verdade Absoluta), gera múltiplas abordagens candidatas, verifica-as contra as regras do projeto e produz um resumo humanizado em cards de coluna única via responsive-tables antes de escrever qualquer código.
+description: Use para solicitações mais complexas que uma correção pontual ou edição mecânica — novas funcionalidades, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos ambíguos. Baseia o plano no estado real do código (Verdade Absoluta), gera múltiplas abordagens candidatas, verifica-as contra as regras do projeto e produz um resumo humanizado em Markdown linear via responsive-tables antes de escrever qualquer código.
 ---
 
 # Fluxo de Planejamento (`amoleca`)
 
-Pipeline: Verdade Absoluta → Planos Candidatos → Verificação → Resumo Humanizado → Vai/Não-Vai.
+Pipeline: Verdade Absoluta → Planos Candidatos → Verificação → Resumo Humanizado (Markdown) → Vai/Não-Vai.
 
 ## 0. Antes do "vai"
 - Nada é criado, alterado, apagado, movido ou instalado (inclui build e servidor). Os passos 1 a 4 são somente leitura.
@@ -31,13 +31,13 @@ Pipeline: Verdade Absoluta → Planos Candidatos → Verificação → Resumo Hu
 - **Tom Humanizado e Prático (Obrigatório):**
   - Escreva para um humano entender em 10 segundos **o que acontece na prática**, **por que essa escolha faz sentido** e **qual problema real ela evita** (ex.: *"Para não perder a vaga já aprovada se a alteração for recusada, criamos um novo pedido pendente apontando para o original"* em vez de jargão seco).
   - Evite despejar pilhas de termos técnicos sem contexto; traduza decisões técnicas em situações reais de uso.
-- **Apresentação obrigatória (via `responsive-tables` / Generative UI):**
-  - **Cabeçalho inicial:** título à esquerda em **branco e `MAIÚSCULAS`** (`20px`) + faixa de métricas de escopo + abas interativas (`Frentes & Porquê` | `Arquivos Afetados` | `Riscos & Limites` + botão `Expandir tudo`).
-  - **Estrutura dos blocos sempre em coluna (`flex-col`):** título centralizado em **branco e `MAIÚSCULAS`** (`16px`), seguido de tópicos hierárquicos (`1.`, `1.1.`, `2.`) e marcador **`º`** no início de cada linha descritiva do assunto.
-  - **Visibilidade e Tipografia:** texto principal em `15.5px` e **branco (`text-[var(--foreground)]`)** igual ao título (nunca cinza apagado).
-  - **Cores semânticas de código (nunca branco):** funções/comandos/referências de código em **roxo** (`code.fn`), nomes de arquivos em **azul** (`code.file`) e caminhos/pastas em **amarelo** (`code.path`).
-- **Blocos obrigatórios:** `OBJETIVO`, `FRENTES & PORQUÊ` (explicação prática), `ARQUIVOS AFETADOS` (tabela ledger com `Novo`/`Alterado`/`Movido`/`Removido`) e `RISCOS & LIMITES` (quando houver). Quando envolver API/dados, inclua exemplo de payload JSON real do domínio.
-- **Fallback (somente se Generative UI não estiver disponível):** Lista Markdown limpa em tópicos (`1.`, `1.1.` + `º`), sem bloco ` ```text ` com alinhamento manual.
+- **Apresentação obrigatória (via skill `responsive-tables`, Markdown linear — sem HTML, abas ou diagramas):**
+  - **Cabeçalho:** título (`# ...`) + blockquote `> **Objetivo:** ...`.
+  - **Visão geral em 3 tópicos contínuos:** `1.` Atualmente o projeto... / `2.` Neste ponto, o problema acontece por... / `3.` Por fim, a abordagem mais manutenível é...
+  - **Frentes & Porquê:** subseções numeradas (`### 2.1 Situação: ...`) com `**O que acontece:**` em linguagem clara e exemplo real (JSON, comando ou assinatura do projeto).
+  - **Tabelas Markdown:** `## Arquivos Afetados` (`Arquivo | Ação | O que muda`, ação ∈ `Novo`/`Alterado`/`Movido`/`Removido`) e `## Riscos & Limites` (`Risco | Impacto / Limite`).
+  - Conteúdo muito extenso: salvar como artifact `.md` (`UserFacing: true`) e apontar o link no chat.
+- **Blocos obrigatórios:** `OBJETIVO`, `FRENTES & PORQUÊ`, `ARQUIVOS AFETADOS` e `RISCOS & LIMITES` (quando houver). Quando envolver API/dados, inclua exemplo de payload JSON real do domínio.
 
 ## 5. Vai/Não-Vai
 - Aguarde confirmação explícita (`vai`, `pode`, `go`, `prossiga`) antes de codificar.
