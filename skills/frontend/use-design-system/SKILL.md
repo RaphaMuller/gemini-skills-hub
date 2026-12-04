@@ -40,7 +40,7 @@ Não escrever código ainda.
 
 ### B1. Perguntar
 
-Usar `ask_question` quando disponível; senão, perguntas curtas em texto. Máximo de 4 por rodada. Cobrir:
+Usar `ask_question` quando disponível; senão, perguntas curtas em texto. **Uma pergunta por vez**, com opções numeradas e a recomendada primeiro (regra global `GEMINI.md` §3). Cobrir, em sequência:
 
 1. Estilo: Tailwind (qual versão: 3.x ou 4.x) ou outro.
 2. Cores: marca e semânticas (primary, secondary, danger, success, warning, neutros). Tema claro, escuro ou ambos.
