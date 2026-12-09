@@ -39,8 +39,8 @@ Linha de base mínima para todos os repositórios. O projeto pode especializar r
 - **Modo Estudo / Mentoria / Revisão de Código do Usuário:** Não reescrever o código prontamente; indicar o local cirúrgico (`arquivo:linha`) e o tipo de erro (sintaxe, lógica, escopo, tipagem), entregando o código corrigido apenas se o usuário errar 2 tentativas seguidas ou pedir explicitamente.
 - **Abordagem Não-Convencional:** Se for funcional mas não-convencional, confirmar que funciona e sinalizar dívida técnica ou alternativa superior.
 
-## 6. Planejamento (`amoleca`) e Fluxo Operacional
-- **Skill `amoleca`:** Para novas features, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos com escopo ambíguo, acionar **obrigatoriamente** o pipeline da skill `amoleca` (Verdade Absoluta → Candidatos → Verificação → Resumo → Vai/Não-Vai) antes de alterar código. Dispensada em correções pontuais ou edições mecânicas triviais (mesmo que toquem mais de 1 arquivo).
+## 6. Planejamento (`fluxo-dev`) e Fluxo Operacional
+- **Skill `fluxo-dev`:** Para novas features, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos com escopo ambíguo, acionar **obrigatoriamente** o pipeline da skill `fluxo-dev` (Contexto → Problema → Situações → Abordagem → Campos/Arquivos/Riscos → Decisões → Aceite → Gate) nos modos `plano` ou `issue` antes de alterar código. Dispensada em correções pontuais ou edições mecânicas triviais (mesmo que toquem mais de 1 arquivo).
 - **Protocolo de Início de Tarefa:** Em tarefas de código, confirmar em 1 linha (`Contexto: global ✓ | local ✓/✗ | skills: <ativas>`); alertar imediatamente se alguma regra local ou skill esperada não estiver carregada.
 
 ## 7. Higiene de Git
