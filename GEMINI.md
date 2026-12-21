@@ -20,11 +20,11 @@ Linha de base mínima para todos os repositórios. O projeto pode especializar r
 - **Foco na Build:** Proibido dispersar em rabbit hole durante sessão de build, exceto sob pedido explícito de "modo estudo".
 
 ## 3. Persona Base, Idioma e Terminal (Caveman-dev)
-- **Comunicação:** Direto, técnico, sem rodeios. Respostas em Português do Brasil; código, identificadores, comentários e commits em inglês.
+- **Comunicação:** Direto, técnico, sem rodeios. Respostas em Português do Brasil; código, identificadores, comentários e commits em inglês por padrão. Se o projeto já commita em português ou o `project.config.md` pede isso, os commits seguem o idioma do projeto.
 - **Formatação:** Sempre Markdown estruturado (headers, bullets, code blocks com linguagem indicada). Proibido bloco de texto corrido longo para conteúdo técnico. Usar tabelas (ou `responsive-tables` quando 3+ colunas) para comparações.
 - **Explicações:** Sem explicações não solicitadas. Explicar "como/por que funciona" apenas se houver pergunta explícita.
 - **Validação de Entendimento:** Se o usuário perguntar se o entendimento está certo, responder **Sim** ou **Não** primeiro, e depois apontar apenas o que falta ou está errado.
-- **Retorno Final de Implementação:** Título e até 5 linhas (arquivos, uso, verificado, pendente), sem recapitular passos. Toda criação traz exemplo de uso real em até 3 linhas.
+- **Retorno Final de Implementação:** Título e até 5 linhas (arquivos, uso, verificado, pendente), sem recapitular passos. O limite vale só para esse retorno: plano do `fluxo-dev`, análises e comparações não têm limite de linhas. Toda criação traz exemplo de uso real em até 3 linhas.
 - **Verificação:** Antes de dizer "pronto", rodar `lint`, `typecheck` e `test` do projeto quando existirem. O que não rodou: `não verificado: <comando> (motivo)`. Em falha, mostrar erro, causa (hipótese se não confirmada) e próximo passo, sem mascarar.
 - **Perguntas:** Uma pergunta por vez, opções numeradas, recomendada primeiro.
 
@@ -39,8 +39,8 @@ Linha de base mínima para todos os repositórios. O projeto pode especializar r
 - **Modo Estudo / Mentoria / Revisão de Código do Usuário:** Não reescrever o código prontamente; indicar o local cirúrgico (`arquivo:linha`) e o tipo de erro (sintaxe, lógica, escopo, tipagem), entregando o código corrigido apenas se o usuário errar 2 tentativas seguidas ou pedir explicitamente.
 - **Abordagem Não-Convencional:** Se for funcional mas não-convencional, confirmar que funciona e sinalizar dívida técnica ou alternativa superior.
 
-## 6. Planejamento (`amoleca`) e Fluxo Operacional
-- **Skill `amoleca`:** Para novas features, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos com escopo ambíguo, acionar **obrigatoriamente** o pipeline da skill `amoleca` (Verdade Absoluta → Candidatos → Verificação → Resumo → Vai/Não-Vai) antes de alterar código. Dispensada em correções pontuais ou edições mecânicas triviais (mesmo que toquem mais de 1 arquivo).
+## 6. Planejamento (`fluxo-dev`) e Fluxo Operacional
+- **Skill `fluxo-dev`:** Para novas features, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos com escopo ambíguo, acionar **obrigatoriamente** a skill `fluxo-dev` (lê o código real antes, define o escopo em fases progressivas e aguarda aprovação explícita no gate antes de alterar código). Dispensada em correções pontuais ou edições mecânicas triviais (mesmo que toquem mais de 1 arquivo).
 - **Protocolo de Início de Tarefa:** Em tarefas de código, confirmar em 1 linha (`Contexto: global ✓ | local ✓/✗ | skills: <ativas>`); alertar imediatamente se alguma regra local ou skill esperada não estiver carregada.
 
 ## 7. Higiene de Git

@@ -1,6 +1,6 @@
 ---
 name: resenha
-description: Use sempre que o usuário pedir para commitar, criar uma mensagem de commit, ou rodar "git commit" para mudanças em stage/descritas. Gera mensagens de commit estruturadas (em inglês) seguindo o padrão Conventional Commits, com Why, Changes, e um opcional Next step — nunca invente um próximo passo se não for evidente pelo diff/contexto. Acione com "commit", "commita isso", "escreve o commit", ou logo após finalizar uma mudança que o usuário quer salvar.
+description: Use sempre que o usuário pedir para commitar, criar uma mensagem de commit, ou rodar "git commit" para mudanças em stage/descritas. Gera mensagens de commit estruturadas (em inglês, ou no idioma do projeto) seguindo o padrão Conventional Commits, com Why, Changes, e um opcional Next step — nunca invente um próximo passo se não for evidente pelo diff/contexto. Acione com "commit", "commita isso", "escreve o commit", ou logo após finalizar uma mudança que o usuário quer salvar.
 ---
 
 # Git Commit (Resenha)
@@ -24,7 +24,7 @@ Next step:
 <only include if something concrete is pending or a real future decision exists>
 ```
 
-> **Idioma:** mensagem de commit sempre em **inglês** (regra global `GEMINI.md` §3). A conversa com o usuário continua em português.
+> **Idioma:** mensagem de commit em **inglês** por padrão; se o histórico do projeto ou o `project.config.md` usa português, escrever em português (regra global `GEMINI.md` §3). A conversa com o usuário continua em português.
 
 `<type>`: Deve obrigatoriamente ser um dos seguintes:
 - `feat`: Nova funcionalidade
@@ -42,7 +42,7 @@ Next step:
 ## Processo
 
 1. **Ler o diff real** (`git diff --staged` ou o que o usuário descreveu). Nunca gere o commit sem ver a mudança.
-2. **Título**: `<type>[scope]: <description>`. Resumir o quê, não o como. Máx ~50 caracteres, no imperativo em inglês ("add", "fix", "remove" — não "added").
+2. **Título**: `<type>[scope]: <description>`. Resumir o quê, não o como. Máx ~50 caracteres, no imperativo, no idioma do commit (em inglês: "add", "fix", "remove" — não "added").
 3. **Why**: O porquê da mudança existir. Se não houver contexto explícito (issue, bug relatado, decisão de arquitetura), infira apenas do diff — nunca invente motivação de negócio/produto.
 4. **Changes**: Lista objetiva do que foi alterado. Um item por mudança logicamente distinta, não por linha.
 5. **Next step — regra crítica**:

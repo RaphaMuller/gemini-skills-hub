@@ -237,8 +237,8 @@ if (-not $globalExcludes) {
 }
 
 # Padroes ancorados na raiz do repo (/): evitam ignorar plugins/*/rules/AGENTS.md e templates/*/AGENTS.md do proprio hub
-$ignorePatterns = @("/AGENTS.md", "/GEMINI.md", "/.agents/", ".taste-skill/")
-$legacyPatterns = @("AGENTS.md", "GEMINI.md", ".agents/")
+$ignorePatterns = @("/AGENTS.md", "/GEMINI.md", ".taste-skill/")
+$legacyPatterns = @("AGENTS.md", "GEMINI.md", ".agents/", "/.agents/")
 $header = "# Antigravity / gemini-skills-hub"
 
 $existingLines = if (Test-Path $globalExcludes) {

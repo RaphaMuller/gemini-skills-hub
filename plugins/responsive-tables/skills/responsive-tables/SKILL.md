@@ -1,13 +1,13 @@
 ---
 name: responsive-tables
-description: Renderiza comparações com 3+ colunas, matrizes de decisão e resumos de planejamento (como a Etapa 4 da skill amoleca) em Markdown linear estruturado, sem HTML ou abas.
+description: Renderiza comparações com 3+ colunas, matrizes de decisão e resumos de planejamento (como os do fluxo-dev) em Markdown linear estruturado, sem HTML ou abas.
 ---
 
 # Responsive Tables & Summaries (Markdown Linear)
 
 ## Quando usar
 - Comparações com **3+ colunas**, matrizes de decisão ou tabelas com células longas (paths, riscos, trade-offs).
-- **Resumo Humanizado (Etapa 4)** da skill `amoleca`.
+- **Resumos de planejamento** da skill `fluxo-dev`.
 - Para tabelas simples (2 colunas curtas), manter Markdown padrão.
 
 ## Requisitos de Formatação (Markdown Linear)

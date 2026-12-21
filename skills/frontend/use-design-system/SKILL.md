@@ -1,6 +1,6 @@
 ---
 name: use-design-system
-description: Use ao criar ou alterar qualquer UI (página, seção, componente). Mapeia cada elemento para o design system existente e, em projeto sem design system, conduz perguntas, mostra um mini layout em caracteres e só então compõe.
+description: Use ao criar ou alterar UI de site ou web app (página, seção, componente); não usar em vídeo/Remotion, CLI, biblioteca ou backend. Mapeia cada elemento para o design system existente e, em projeto sem design system, conduz perguntas, mostra um mini layout em caracteres e só então compõe.
 ---
 
 # use-design-system

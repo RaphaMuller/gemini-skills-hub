@@ -1,10 +1,14 @@
 ---
 trigger: glob
 globs: "**/*.tsx, **/*.jsx, **/*.css"
-description: "Regras genéricas de layout responsivo, Flexbox/Grid, mídia, viewport, posicionamento absolute e travas anti-alucinação para projetos React + HTML semântico + Tailwind."
+description: "Somente em repositórios de sites ou web apps. Regras genéricas de layout responsivo, Flexbox/Grid, mídia, viewport, posicionamento absolute e travas anti-alucinação para projetos React + HTML semântico + Tailwind."
 ---
 
 # Regras: Front-end e Layout Responsivo (React + HTML Semântico + Tailwind)
+
+## Escopo: somente sites e web apps
+
+Antes de aplicar qualquer item, confirmar que o repositório é um site, webpage ou web app (preset `nextjs` ou `vite` no `project.config.md`, ou páginas servidas por `next` ou `vite`). Em qualquer outro caso (vídeo com Remotion, CLI, biblioteca, back-end), **ignorar este arquivo inteiro**, mesmo ao editar `.tsx`.
 
 Regra genérica e portável para UI responsiva. Em caso de regra específica do projeto (`project.config.md`), a configuração local prevalece.
 

@@ -11,7 +11,7 @@ Aplicar sempre que o usuário fizer uma **pergunta conceitual, de fluxo ou de fu
 
 1. **Visão Geral (quando houver fluxo ou múltiplas etapas)**
    - Abrir com 1–2 linhas objetivas do objetivo/comportamento.
-   - Incluir diagrama `mermaid` (`flowchart TD` ou `sequenceDiagram`) apenas quando ajudar a visualizar conexões entre telas, rotas ou funções.
+   - Diagrama `mermaid` (`flowchart TD` ou `sequenceDiagram`) só quando o usuário pedir; sem pedido, descrever o fluxo em passos numerados.
 
 2. **Situações Reais + Payload ou Função**
    - Quebrar em subseções curtas: **"Situação: <cenário real>"**.

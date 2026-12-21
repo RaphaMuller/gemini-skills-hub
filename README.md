@@ -16,7 +16,7 @@ flowchart TD
     C --> D["AGENTS.md + .agents/ criados após confirmação"]
     B -- "Sim" --> E["Auto-load do contexto via AGENTS.md (@include)"]
     D --> E
-    E --> F["amoleca: planejamento antes de mudanças estruturais"]
+    E --> F["fluxo-dev: planejamento antes de mudanças estruturais"]
     F --> G{"Qual camada está evoluindo?"}
     G -- "Interface" --> H["use-design-system + rules/frontend.md (glob)"]
     G -- "Back-end surgindo" --> I["rules/backend.md (model_decision)"]
@@ -49,12 +49,11 @@ flowchart TD
 
 ### Skills Core (`skills/core/`)
 - **`init-project`:** detecta a stack e cria `AGENTS.md` (com `@include` automático) + `.agents/` (`project.config.md`, `map.md`, `learnings.md`) a partir de um preset (`nextjs`, `vite`, `empty`), com opção de inicializar o MCP do Git em `.agents/plugins/git-mcp/`.
-- **`amoleca`:** pipeline de planejamento prévio (Verdade Absoluta → Candidatos → Verificação → Resumo Markdown → Vai/Não-Vai) para novas features, refatorações estruturais e escopos ambíguos.
+- **`fluxo-dev`:** unifica planejamento (`modo: plano`) e documentação de issue (`modo: issue`) em fases progressivas com checkpoints, payloads reais e gate antes de codificar.
 - **`refresh-map`:** compara a estrutura real de módulos (front-end e back-end) com `.agents/map.md` e propõe diff.
 - **`update-learnings`:** transforma correções e padrões aprovados em entradas `L-NNN` em `.agents/learnings.md`, rastreando `recorrencias` e sugerindo promoção (`recorrencias >= 2`).
 - **`audit-security`:** varre padrões de risco (segredos, XSS, injeção, sessão, autorização, dependências) e gera relatório por severidade sem alterar código.
-- **`planejar-issue`:** gera documentação de issue humanizada para Git com fluxograma, situações de uso, payloads reais e critérios de aceite.
-- **`resenha`:** gera mensagens de commit em inglês no padrão Conventional Commits com Why e Changes.
+- **`resenha`:** gera mensagens de commit em inglês (ou no idioma do projeto) no padrão Conventional Commits com Why e Changes.
 - **`handoff-session`:** gera documento de continuidade autossuficiente para pausar e retomar sessões longas.
 
 ### Skills Front-end (`skills/frontend/`)
@@ -69,7 +68,7 @@ flowchart TD
 - **`explanations.md` (`trigger: model_decision`):** estilo didático e estruturado (visão geral, situações reais com payload/função do domínio e pontos críticos) ativado apenas em dúvidas conceituais ou de funcionamento.
 
 ### Plugins (`plugins/`)
-- **`responsive-tables`:** renderiza comparações (3+ colunas) e resumos da `amoleca` em Markdown linear estruturado (sem HTML/abas).
+- **`responsive-tables`:** renderiza comparações (3+ colunas) e resumos de planejamento do `fluxo-dev` em Markdown linear estruturado (sem HTML/abas).
 - **`color-preview`:** renderiza paletas, tokens e `#HEX` em widgets visuais inline via Generative UI.
 
 ---
@@ -89,7 +88,7 @@ O script faz backup de `~/.gemini/GEMINI.md` em `~/.gemini/backups/`, remove ape
 
 ### Gitignore global
 
-O sync mantém `~/.gitignore_global` (via `core.excludesfile`) com padrões **ancorados na raiz** de cada repo: `/AGENTS.md`, `/GEMINI.md`, `/.agents/` e `.taste-skill/`. Padrões sem `/` inicial ignorariam também `plugins/*/rules/AGENTS.md` e `templates/*/AGENTS.md` deste hub.
+O sync mantém `~/.gitignore_global` (via `core.excludesfile`) com padrões **ancorados na raiz** de cada repo: `/AGENTS.md`, `/GEMINI.md` e `.taste-skill/`. A pasta `.agents/` não é ignorada globalmente; em repositório onde ela não deva ser versionada, use `.git/info/exclude`. Padrões sem `/` inicial ignorariam também `plugins/*/rules/AGENTS.md` e `templates/*/AGENTS.md` deste hub.
 
 ---
 
