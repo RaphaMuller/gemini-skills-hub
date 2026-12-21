@@ -58,7 +58,7 @@ nucleo = trocar(
         ("`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`", "`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`"),
         ("opções numeradas, recomendada primeiro.", "opções numeradas, recomendada primeiro (`AskUserQuestion` quando disponível)."),
         ("<!-- END agents-core -->", FORMATO),
-        ("acionar **obrigatoriamente** a skill `fluxo-dev`", "acionar **obrigatoriamente** a skill `fluxo-dev` (a pessoal, não a `fluxo-dev:fluxo-dev` do plugin)"),
+        ("acionar **obrigatoriamente** o pipeline da skill `fluxo-dev`", "acionar **obrigatoriamente** o pipeline da skill `fluxo-dev` (a pessoal, não a `fluxo-dev:fluxo-dev` do plugin)"),
     ],
 )
 gravar("CLAUDE.md", nucleo)
@@ -146,29 +146,7 @@ render = """## Como renderizar
 """
 gravar("skills/color-preview/SKILL.md", inicio + render)
 
-# 5. Staging: convertido, mas não instalado (igual ao hub)
-gravar("skills/_staging/README.md", ler("skills/_staging/README.md"))
-gravar("skills/_staging/carolzita/SKILL.md", ler("skills/_staging/carolzita/SKILL.md"))
-eureca = trocar(
-    ler("skills/_staging/eureca/SKILL.md"),
-    "eureca",
-    [
-        ("`ask_question`", "`AskUserQuestion`"),
-        ("a ferramenta `run_command` com o comando abaixo", "a ferramenta `Bash` com o comando abaixo"),
-        ("python C:\\Users\\rapha\\.gemini\\config\\skills\\eureca\\scripts\\save_issue_cli.py", 'python "${CLAUDE_SKILL_DIR}/scripts/save_issue_cli.py"'),
-    ],
-)
-gravar("skills/_staging/eureca/SKILL.md", eureca)
-cores_fix = trocar(
-    ler("skills/_staging/fix_colors/SKILL.md"),
-    "fix_colors",
-    [("python C:\\Users\\rapha\\.gemini\\config\\skills\\fix_colors\\scripts\\audit_colors.py", 'python "${CLAUDE_SKILL_DIR}/scripts/audit_colors.py"')],
-)
-gravar("skills/_staging/fix_colors/SKILL.md", cores_fix)
-for rel in ("eureca/scripts/save_issue_cli.py", "fix_colors/scripts/audit_colors.py"):
-    gravar(f"skills/_staging/{rel}", ler(f"skills/_staging/{rel}"))
-
-# 6. Templates: os mesmos arquivos, mais um CLAUDE.md que importa o contrato
+# 5. Templates: os mesmos arquivos, mais um CLAUDE.md que importa o contrato
 PONTE = "@AGENTS.md\n@.agents/project.config.md\n@.agents/learnings.md\n"
 for preset in ("empty", "nextjs", "vite"):
     shutil.copytree(HUB / "templates" / preset, SAIDA / "templates" / preset, dirs_exist_ok=True)

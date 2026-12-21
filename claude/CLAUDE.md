@@ -46,7 +46,7 @@ Vale para qualquer repositório com `.agents/`, mesmo sem `CLAUDE.md`:
 - **Abordagem Não-Convencional:** Se for funcional mas não-convencional, confirmar que funciona e sinalizar dívida técnica ou alternativa superior.
 
 ## 6. Planejamento (`fluxo-dev`) e Fluxo Operacional
-- **Skill `fluxo-dev`:** Para novas features, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos com escopo ambíguo, acionar **obrigatoriamente** a skill `fluxo-dev` (a pessoal, não a `fluxo-dev:fluxo-dev` do plugin) (lê o código real antes, define o escopo em fases progressivas e aguarda aprovação explícita no gate antes de alterar código). Dispensada em correções pontuais ou edições mecânicas triviais (mesmo que toquem mais de 1 arquivo).
+- **Skill `fluxo-dev`:** Para novas features, refatorações estruturais, mudanças de arquitetura/API, UI nova ou pedidos com escopo ambíguo, acionar **obrigatoriamente** o pipeline da skill `fluxo-dev` (a pessoal, não a `fluxo-dev:fluxo-dev` do plugin) (Contexto → Problema → Situações → Abordagem → Campos/Arquivos/Riscos → Decisões → Aceite → Gate) nos modos `plano` ou `issue` antes de alterar código. Dispensada em correções pontuais ou edições mecânicas triviais (mesmo que toquem mais de 1 arquivo).
 - **Protocolo de Início de Tarefa:** Em tarefas de código, confirmar em 1 linha (`Contexto: global ✓ | local ✓/✗ | skills: <ativas>`); alertar imediatamente se alguma regra local ou skill esperada não estiver carregada.
 
 ## 7. Higiene de Git
